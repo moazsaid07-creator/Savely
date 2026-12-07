@@ -17,21 +17,20 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.19.6'
+          flutter-version: '3.22.2'
           channel: 'stable'
           
-      - name: Create fresh Android project
+      - name: Clean & Create fresh Android
         run: |
           rm -rf android
           flutter create . --platforms=android --project-name=savely
           
-      - name: Update minSdk to 21
-        run: |
-          sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 21/g' android/app/build.gradle || true
-          
-      - run: flutter pub get
-      - run: flutter build apk --release
-      
+      - name: Get Dependencies
+        run: flutter pub get
+        
+      - name: Build APK
+        run: flutter build apk --release --verbose
+        
       - uses: actions/upload-artifact@v4
         with:
           name: app-release
