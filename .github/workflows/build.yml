@@ -18,12 +18,13 @@ jobs:
           
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.22.2'
+          flutter-version: '3.19.0'
           channel: 'stable'
           
-      - name: Create fresh project files
+      - name: Create Android project and fix permissions
         run: |
           flutter create . --platforms=android --project-name=savely
+          chmod +x android/gradlew
           
       - name: Get dependencies
         run: flutter pub get
