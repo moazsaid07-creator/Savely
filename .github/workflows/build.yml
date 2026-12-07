@@ -1,37 +1,41 @@
 name: Build Flutter APK
 
-on: [push]
+on:
+  push:
+    branches: [ "main", "master" ]
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: 'zulu'
           java-version: '17'
-          
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.22.2'
+          flutter-version: '3.24.3'
           channel: 'stable'
-          
-      - name: Clean & Create fresh Android
+
+      - name: Generate Android Files
         run: |
-          rm -rf android
           flutter create . --platforms=android --project-name=savely
-          
-      - name: Get Dependencies
+
+      - name: Install Dependencies
         run: flutter pub get
-        
-      - name: Build APK
-        run: flutter build apk --release --verbose
-        
-      - uses: actions/upload-artifact@v4
+
+      - name: Build Release APK
+        run: flutter build apk --release
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
         with:
           name: app-release
           path: build/app/outputs/flutter-apk/app-release.apk
