@@ -1,4 +1,4 @@
-name: Build Flutter APK
+name: Build APK
 
 on:
   push:
@@ -7,39 +7,21 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Java
-        uses: actions/setup-java@v5
+      - uses: actions/checkout@v4
+      
+      - uses: subosito/flutter-action@v2
         with:
-          distribution: 'zulu'
-          java-version: '17'
-
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.19.0'
+          flutter-version: '3.22.2'
           channel: 'stable'
-
-      - name: Generate Android Files
-        run: |
-          flutter create . --platforms=android --project-name=savely
-
-      - name: Fix Gradle Version Compatibility
-        run: |
-          sed -i 's/gradle-7.5/gradle-8.4/g' android/gradle/wrapper/gradle-wrapper.properties || true
-          sed -i 's/7.5/8.4/g' android/gradle/wrapper/gradle-wrapper.properties || true
-
-      - name: Install Dependencies
+          
+      - name: Get dependencies
         run: flutter pub get
-
-      - name: Build Release APK
+        
+      - name: Build APK
         run: flutter build apk --release
-
-      - name: Upload APK Artifact
+        
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: app-release
